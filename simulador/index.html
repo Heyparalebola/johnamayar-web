@@ -926,5 +926,42 @@ if (typeof module !== 'undefined') module.exports = SIM;
   window.__sim = { calcular, elegir, imagen, get ultimo() { return ultimo; } };
 })();
 </script>
+<!-- ===================== CONTADOR DE VISITAS (GoatCounter) =====================
+     Cuenta solo la página visitada y los clics en perfiles y botones de compartir.
+     NUNCA envía las cifras que la persona escribe: antes de contar se quita de la
+     dirección todo lo que va después del "?" y luego se restaura. -->
+<script>
+  window.goatcounter = { no_onload: true, path: function () { return location.pathname; } };
+  (function () {
+    // Cuenta sin la parte "?..." de la dirección (ahí viajan las cifras del cálculo)
+    function contar(vars) {
+      var gc = window.goatcounter;
+      if (!gc || typeof gc.count !== 'function') return;
+      var url = location.href, limpia = location.pathname + location.hash;
+      try { if (location.search) history.replaceState(history.state, '', limpia); } catch (e) {}
+      try { gc.count(vars); } finally {
+        try { if (location.href !== url) history.replaceState(history.state, '', url); } catch (e) {}
+      }
+    }
+    // Visita a la página
+    window.__jaContarVisita = function () {
+      if (!('visibilityState' in document) || document.visibilityState === 'visible') return contar();
+      document.addEventListener('visibilitychange', function f() {
+        if (document.visibilityState !== 'visible') return;
+        document.removeEventListener('visibilitychange', f); contar();
+      });
+    };
+    // Clics en perfiles y botones de compartir (sin cifras)
+    var nombres = { bImg: 'compartir-imagen', bWa: 'compartir-whatsapp', bX: 'compartir-x', bLink: 'compartir-enlace' };
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('.perfil[data-p], #bImg, #bWa, #bX, #bLink') : null;
+      if (!t) return;
+      var n = t.dataset.p ? 'perfil-' + t.dataset.p : nombres[t.id];
+      if (n) contar({ path: n, title: n, event: true });
+    });
+  })();
+</script>
+<script data-goatcounter="https://johnamayar.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="window.__jaContarVisita()"></script>
+<!-- ===================== FIN CONTADOR ===================== -->
 </body>
 </html>
