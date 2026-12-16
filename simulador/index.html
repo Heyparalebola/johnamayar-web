@@ -784,7 +784,7 @@ if (typeof module !== 'undefined') module.exports = SIM;
       const r = emp ? S.asalariado(inp) : S.independiente(inp);
       const D = S.rentaDesglose(emp ? 'asal' : 'indep', inp);
       const h = r.hoy, l = r.ley, tH = h.saludAnual + h.renta, tL = l.saludAnual + l.renta, d = tL - tH;
-      const ingAnual = h.bruto, cada100 = d / ingAnual * 100;
+      const ingAnual = h.bruto, cada100 = tL / ingAnual * 100;
       const tasaH = emp ? h.tasaSalud : h.tasa, tasaL = emp ? l.tasaSalud : l.tasa;
       const netoD = l.netoMes - h.netoMes;
       html += heroHTML(d, emp ? (netoD < -0.5 ? `Su sueldo neto bajaría <b>${fmt(netoD)}</b> cada mes` : 'Su sueldo neto mensual no cambia') : (netoD < -0.5 ? `Le quedarían <b>${fmt(netoD)}</b> menos cada mes` : ''), tH);
@@ -792,7 +792,7 @@ if (typeof module !== 'undefined') module.exports = SIM;
         tile('Aporte a salud', fmt(h.saludAnual), fmt(l.saludAnual), l.saludAnual > h.saludAnual + 0.5, `Tarifa: ${pct(tasaH)} → ${pct(tasaL)}`) +
         tile('Impuesto de renta', fmt(h.renta), fmt(l.renta), l.renta > h.renta + 0.5, 'Al año, en la declaración') +
         tile('¿Debe declarar renta?', h.declara ? 'Sí' : 'No', l.declara ? 'Sí' : 'No', l.declara && !h.declara, l.declara && !h.declara ? 'Ahora tendría que declarar' : 'Según sus ingresos del año') + '</div>';
-      if (d > 0.5) html += `<div class="justo">De cada <b>$100</b> que gana, la ley le quitaría <b>$${cada100.toLocaleString('es-CO', { maximumFractionDigits: 1 })}</b> más que hoy.</div>`;
+      if (tL > 0.5 && ingAnual > 0) html += `<div class="justo">De cada <b>$100</b> que gana, la ley le quitaría <b>$${cada100.toLocaleString('es-CO', { maximumFractionDigits: 1 })}</b>.</div>`;
       const pasos = [{ k: 'salud', v: l.saludAnual - h.saludAnual, ...EXPL.salud(tasaH, tasaL) }, ...D.pasos.map((p) => ({ k: p.key, v: p.delta, ...(EXPL[p.key] ? EXPL[p.key]() : { n: p.nombre, x: '' }) }))];
       html += porQue(pasos, tH, tL, 'Lo que paga hoy en salud y renta');
       comp = { d, quien: emp ? `un empleado que gana ${fmt(v)} al mes` : `un trabajador independiente que factura ${fmt(v)} al mes`, mesTxt: emp ? (netoD < -0.5 ? `Sueldo neto: −${fmt(netoD)} al mes` : '') : (d > 0.5 ? `Unos ${fmt(d / 12)} más al mes` : '') };
